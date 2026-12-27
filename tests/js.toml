@@ -1,0 +1,71 @@
+[[test]]
+name = "the test around the cursor, and a failure in it"
+open = "src/sum.test.ts:3"
+keys = " at"
+[test.files]
+"package.json" = "{}"
+"node_modules/.bin/vitest" = ""
+"src/sum.test.ts" = """
+describe('sum', () => {
+  it('adds (really)', () => {
+    expect(1).toBe(3)
+  })
+})
+"""
+[[test.runs]]
+command = 'node_modules/.bin/vitest run --reporter=json --outputFile=/dev/stdout -t (^| )adds \(really\)$ src/sum.test.ts'
+code = 1
+out = '''
+{"testResults":[{"name":"/p/src/sum.test.ts","status":"failed","message":"","assertionResults":[
+{"title":"adds (really)","fullName":"sum adds (really)","status":"failed","failureMessages":["AssertionError: expected 1 to be 3\n    at /p/src/sum.test.ts:3:15\n    at file:///p/node_modules/x/index.js:146:14"]},
+{"title":"other","fullName":"sum other","status":"skipped","failureMessages":[]}]}]}
+JSON report written to /dev/stdout
+'''
+[test.expect]
+problems = ["src/sum.test.ts:3: sum adds (really): AssertionError: expected 1 to be 3"]
+message = "1 of 1 test failed. ]d goes there, Space o shows more"
+
+[[test]]
+name = "a test for each value, with Jest from a folder above"
+open = "sum.test.js:5"
+keys = " at"
+[test.files]
+"package.json" = '{"scripts":{"test":"jest"}}'
+"sum.test.js" = """
+test.each([
+  [1, 2],
+  [2, 3],
+])('gives %i for $name.', (a, b) => {
+  expect(a + 1).toBe(b)
+})
+"""
+[[test.runs]]
+command = 'npx --no-install jest --json -t (^| )gives .* for .*$ --runTestsByPath sum.test.js'
+out = '{"testResults":[{"name":"/p/sum.test.js","status":"passed","assertionResults":[{"title":"a","status":"passed"},{"title":"b","status":"passed"},{"title":"c","status":"pending"}]}]}'
+[test.expect]
+message = "2 tests passed"
+problems = []
+
+[[test]]
+name = "a file that does not load"
+open = "a.spec.js"
+keys = " aT"
+[test.files]
+"package.json" = "{}"
+"node_modules/.bin/jest" = ""
+"a.spec.js" = "require('./nope')\n"
+[[test.runs]]
+command = "node_modules/.bin/jest --json --runTestsByPath a.spec.js"
+code = 1
+out = '''{"testResults":[{"name":"/p/a.spec.js","status":"failed","message":"  ● Test suite failed to run\n\n    Cannot find module './nope'\n\n      at Object.require (a.spec.js:1:1)","assertionResults":[]}]}'''
+[test.expect]
+message = "1 error before the tests could run. ]d goes there, Space o shows more"
+problems = ["a.spec.js:1: Cannot find module './nope'"]
+
+[[test]]
+name = "without a runner it says so"
+open = "a.test.js"
+keys = " aT"
+files = { "package.json" = "{}", "a.test.js" = "\n" }
+[test.expect]
+message = "There is no Vitest or Jest in this project"

@@ -1,0 +1,88 @@
+[[test]]
+name = "a method of a class, and the line in the test that called a helper"
+open = "tests/test_sum.py:12"
+keys = " at"
+[test.files]
+"pyproject.toml" = ""
+".venv/bin/pytest" = ""
+"tests/test_sum.py" = """
+def helper(x):
+    assert x == 3, "not three"
+
+
+class TestSum:
+    def test_other(self):
+        pass
+
+    def test_helper(self):
+        def inner():
+            pass
+
+        helper(4)
+"""
+[[test.runs]]
+command = ".venv/bin/pytest -q --tb=short --color=no tests/test_sum.py::TestSum::test_helper"
+code = 1
+out = """
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________________ TestSum.test_helper ______________________________
+tests/test_sum.py:13: in test_helper
+    helper(4)
+tests/test_sum.py:2: in helper
+    assert x == 3, "not three"
+E   AssertionError: not three
+E   assert 4 == 3
+=========================== short test summary info ============================
+FAILED tests/test_sum.py::TestSum::test_helper - AssertionError: not three
+1 failed in 0.02s
+"""
+[test.expect]
+problems = ["tests/test_sum.py:2: TestSum.test_helper: AssertionError: not three"]
+message = "1 of 1 test failed. ]d goes there, Space o shows more"
+
+[[test]]
+name = "a file that cannot be imported"
+open = "test_bad.py"
+keys = " aT"
+files = { "setup.py" = "", "test_bad.py" = "import nope\n" }
+[[test.runs]]
+command = "pytest -q --tb=short --color=no test_bad.py"
+code = 2
+out = """
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_bad.py _________________________
+ImportError while importing test module '/p/test_bad.py'.
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+test_bad.py:1: in <module>
+    import nope
+E   ModuleNotFoundError: No module named 'nope'
+=========================== short test summary info ============================
+ERROR test_bad.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.06s
+"""
+[test.expect]
+problems = ["test_bad.py:1: ModuleNotFoundError: No module named 'nope'"]
+message = "1 error before the tests could run. ]d goes there, Space o shows more"
+
+[[test]]
+name = "below a test the cursor is in none"
+open = "test_a.py:4"
+keys = " at"
+files = { "setup.py" = "", "test_a.py" = "def test_a():\n    pass\n\nx = 1\n" }
+[test.expect]
+message = "The cursor is in no test. Space a T runs the whole file"
+
+[[test]]
+name = "all tests pass"
+open = "test_a.py"
+keys = " aA"
+files = { "setup.py" = "", "test_a.py" = "def test_a():\n    pass\n" }
+[[test.runs]]
+command = "pytest -q --tb=short --color=no"
+out = "..s  [100%]\n2 passed, 1 skipped in 0.01s\n"
+[test.expect]
+message = "2 tests passed, 1 skipped"

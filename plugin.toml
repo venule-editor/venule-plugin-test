@@ -1,0 +1,43 @@
+name = "venule-test"
+version = "0.1.0"
+about = "Runs tests: Vitest, Jest, pytest, Go and Rust"
+api = 1
+
+# The only programs main.lua may run.
+programs = [
+  "node_modules/.bin/vitest", "node_modules/.bin/jest", "npx",
+  ".venv/bin/pytest", "venv/bin/pytest", "pytest",
+  "go", "cargo",
+]
+
+# A project is the nearest folder with one of these.
+root = ["package.json", "pyproject.toml", "pytest.ini", "setup.cfg", "setup.py", "tox.ini", "go.mod", "Cargo.toml"]
+
+[[command]]
+title = "Run the test here"
+name = "test"
+menu = "at"
+hint = "test here"
+languages = [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".py", ".go", ".rs"]
+run = "test_here"
+
+[[command]]
+title = "Run the tests in this file"
+menu = "aT"
+hint = "tests in file"
+languages = [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".py", ".go", ".rs"]
+run = "test_file"
+
+[[command]]
+title = "Run all tests"
+menu = "aA"
+hint = "all tests"
+languages = [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".py", ".go", ".rs"]
+run = "test_all"
+
+[[command]]
+title = "Run the last tests again"
+menu = "ar"
+hint = "tests again"
+languages = [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".py", ".go", ".rs"]
+run = "test_again"

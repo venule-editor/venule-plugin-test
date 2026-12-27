@@ -1,0 +1,76 @@
+[[test]]
+name = "the tests of a file, with a part that fails and a panic"
+open = "calc/sum_test.go"
+keys = " aT"
+[test.files]
+"go.mod" = "module example.com/shop\n"
+"calc/sum_test.go" = """
+package calc
+
+func TestAdds(t *testing.T) {
+	t.Run("one and one", func(t *testing.T) {
+		t.Errorf("got %d", 1+1)
+	})
+}
+
+func TestPanics(t *testing.T) {
+	m["a"] = 1
+}
+"""
+[[test.runs]]
+command = "go test -json -run ^(TestAdds|TestPanics)$ ./calc"
+code = 1
+out = '''
+{"Action":"start","Package":"example.com/shop/calc"}
+{"Action":"run","Package":"example.com/shop/calc","Test":"TestAdds"}
+{"Action":"run","Package":"example.com/shop/calc","Test":"TestAdds/one_and_one"}
+{"Action":"output","Package":"example.com/shop/calc","Test":"TestAdds/one_and_one","Output":"    sum_test.go:5: got 2\n"}
+{"Action":"output","Package":"example.com/shop/calc","Test":"TestAdds/one_and_one","Output":"--- FAIL: TestAdds/one_and_one (0.00s)\n"}
+{"Action":"fail","Package":"example.com/shop/calc","Test":"TestAdds/one_and_one","Elapsed":0}
+{"Action":"fail","Package":"example.com/shop/calc","Test":"TestAdds","Elapsed":0}
+{"Action":"run","Package":"example.com/shop/calc","Test":"TestPanics"}
+{"Action":"output","Package":"example.com/shop/calc","Test":"TestPanics","Output":"panic: assignment to entry in nil map [recovered, repanicked]\n"}
+{"Action":"output","Package":"example.com/shop/calc","Test":"TestPanics","Output":"\t/usr/local/go/src/testing/testing.go:2125 +0x232\n"}
+{"Action":"output","Package":"example.com/shop/calc","Test":"TestPanics","Output":"\t/p/calc/sum_test.go:10 +0x28\n"}
+{"Action":"fail","Package":"example.com/shop/calc","Test":"TestPanics","Elapsed":0}
+{"Action":"output","Package":"example.com/shop/calc","Output":"FAIL\texample.com/shop/calc\t0.005s\n"}
+{"Action":"fail","Package":"example.com/shop/calc","Elapsed":0.005}
+'''
+[test.expect]
+problems = ["calc/sum_test.go:5: TestAdds/one_and_one: got 2", "calc/sum_test.go:10: TestPanics: panic: assignment to entry in nil map"]
+message = "2 of 2 tests failed. ]d goes there, Space o shows more"
+
+[[test]]
+name = "code that does not compile"
+open = "a_test.go:3"
+keys = " at"
+files = { "go.mod" = "module x\n", "a_test.go" = "package x\n\nfunc TestA(t *testing.T) {\n}\n" }
+[[test.runs]]
+command = "go test -json -run ^TestA$ ."
+code = 1
+out = '''
+{"ImportPath":"x [x.test]","Action":"build-output","Output":"# x [x.test]\n"}
+{"ImportPath":"x [x.test]","Action":"build-output","Output":"./b.go:2:19: too many return values\n"}
+{"ImportPath":"x [x.test]","Action":"build-fail"}
+{"Action":"output","Package":"x","Output":"FAIL\tx [build failed]\n"}
+{"Action":"fail","Package":"x","Elapsed":0}
+'''
+[test.expect]
+problems = ["b.go:2: too many return values"]
+message = "1 error before the tests could run. ]d goes there, Space o shows more"
+
+[[test]]
+name = "a method of a suite"
+open = "a_test.go:4"
+keys = " at"
+files = { "go.mod" = "module x\n", "a_test.go" = "package x\n\nfunc (s *Suite) TestA() {\n}\n" }
+[[test.runs]]
+command = "go test -json -run /^TestA$ ."
+out = '''
+{"Action":"run","Package":"x","Test":"TestSuite"}
+{"Action":"run","Package":"x","Test":"TestSuite/TestA"}
+{"Action":"pass","Package":"x","Test":"TestSuite/TestA"}
+{"Action":"pass","Package":"x","Test":"TestSuite"}
+'''
+[test.expect]
+message = "1 test passed"
