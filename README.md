@@ -1,9 +1,9 @@
 # venule-test
 
-Runs your tests from [Venule](https://github.com/chriha/venule) and marks the lines that failed.
+Runs your tests from [Venule](https://github.com/venule-editor/venule) and marks the lines that failed.
 
 ```sh
-ven plugin add chriha/venule-test
+ven plugin add venule-editor/venule-test
 ```
 
 | Keys | What they do |
@@ -22,7 +22,7 @@ ven plugin add chriha/venule-test
 | Go | `go test` |
 | Rust | `cargo test` |
 
-For PHP, [venule-php](https://github.com/chriha/venule-php) does the same with Pest and PHPUnit, on the same keys. Both can be installed.
+For PHP, [venule-php](https://github.com/venule-editor/venule-php) does the same with Pest and PHPUnit, on the same keys. Both can be installed.
 
 It needs a Venule with snippets (`:snippets`), because older ones do not know commands for the endings of files.
 
